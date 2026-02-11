@@ -11,7 +11,7 @@ settings = get_settings()
 # Create async engine
 engine = create_async_engine(
     settings.DATABASE_URL,
-    echo=settings.DEBUG,
+    echo=False,
     future=True,
     pool_pre_ping=True,
 )

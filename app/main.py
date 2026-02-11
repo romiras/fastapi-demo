@@ -11,10 +11,11 @@ from app.core.config import get_settings
 from app.db import close_db, init_db
 
 # Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-)
+from app.core.logging import setup_logging
+from app.core.middleware import RequestLoggingMiddleware, TraceIdMiddleware
+
+# Configure logging
+setup_logging()
 logger = logging.getLogger(__name__)
 
 settings = get_settings()
@@ -43,6 +44,10 @@ app = FastAPI(
     redoc_url="/redoc" if settings.DEBUG else None,
     lifespan=lifespan,
 )
+
+# Add middleware
+app.add_middleware(RequestLoggingMiddleware)
+app.add_middleware(TraceIdMiddleware)
 
 # Configure CORS
 app.add_middleware(
